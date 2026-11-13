@@ -18,7 +18,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Instrument Drivers",
 ]
 
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "cryptography >= 43.0.0",
     "grpcio >= 1.66.0",
@@ -28,9 +28,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "basedpyright>=1.38.2",
     "grpcio-tools >= 1.66.0",
-    "ruff>=0.15.4",
+    "ruff>=0.17.5",
+    "ty>=0.0.102",
 ]
 
 [project.urls]
@@ -50,21 +50,12 @@ include = [
 [tool.hatch.build.targets.wheel]
 packages = ["metronomo"]
 
-[tool.pyright]
-exclude = [
-    "metronomo/_rpc/",
-]
-include = [
-    "metronomo/",
-]
-
-typeCheckingMode = "standard"
-
-deprecateTypingAliases = true
-reportDeprecated = "warning"
-
 [tool.ruff]
 line-length = 100
 exclude = [
     "metronomo/_rpc/",
 ]
+
+[tool.ty.src]
+exclude = ["metronomo/_rpc/"]
+include = ["metronomo/"]

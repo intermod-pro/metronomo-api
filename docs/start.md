@@ -40,6 +40,7 @@ environment that you would using when running your experiments. If unsure, you c
 executable you are using in a Python shell by running the commands:
 ```python
 import sys
+
 print(sys.executable)
 ```
 :::

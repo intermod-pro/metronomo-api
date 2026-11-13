@@ -2,13 +2,13 @@
 
 """Utilities for communicating with Metronomo over SSH."""
 
-from io import StringIO
-from typing import overload, Literal
 import os
 import sys
+from io import StringIO
+from typing import Literal, overload
 
-from cryptography.fernet import Fernet
 import paramiko
+from cryptography.fernet import Fernet
 
 
 def _connect(address: str, **kwargs):
@@ -159,9 +159,8 @@ def upload(address: str, local_filename: str, remote_filename: str | None = None
     """
     if remote_filename is None:
         remote_filename = "~/"
-    with _connect(address) as ssh:
-        with ssh.open_sftp() as sftp:
-            sftp.put(local_filename, remote_filename)
+    with _connect(address) as ssh, ssh.open_sftp() as sftp:
+        sftp.put(local_filename, remote_filename)
 
 
 def download(address: str, remote_filename: str, local_filename: str | None = None):
@@ -176,6 +175,5 @@ def download(address: str, remote_filename: str, local_filename: str | None = No
     """
     if local_filename is None:
         local_filename = "./"
-    with _connect(address) as ssh:
-        with ssh.open_sftp() as sftp:
-            sftp.get(remote_filename, local_filename)
+    with _connect(address) as ssh, ssh.open_sftp() as sftp:
+        sftp.get(remote_filename, local_filename)

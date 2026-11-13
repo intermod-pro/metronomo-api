@@ -7,9 +7,9 @@ import socket
 import grpc
 from grpc._channel import _InactiveRpcError
 
-from .utils import eprint_error
 from ._rpc import metronomo_pb2 as mty
 from ._rpc import metronomo_pb2_grpc as mrpc
+from .utils import eprint_error
 
 __version__ = "1.1.0"
 VERSION = __version__
