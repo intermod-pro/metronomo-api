@@ -16,7 +16,7 @@ runs:
 
     - uses: astral-sh/setup-uv@v7
       with:
-        version: "0.10.8"
+        version: "0.13.8"
 
     - run: uv sync --resolution ${{ inputs.dep-res }}
       shell: bash

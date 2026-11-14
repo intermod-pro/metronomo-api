@@ -32,8 +32,8 @@ the release announcement.
 """
 
 import argparse
-import os.path
 import sys
+from pathlib import Path
 
 from .ssh import execute, upload
 
@@ -51,8 +51,8 @@ def compare_versions(ver1: str, ver2: str) -> int:
         return -1
 
 
-def check_files(args) -> bool:
-    if not os.path.isfile(args.filename):
+def check_files(args: argparse.Namespace) -> bool:
+    if not Path(args.filename).is_file():
         print(f'Update bundle "{args.filename}" not found')
         return False
 
@@ -71,13 +71,10 @@ def ask_update() -> bool:
         if answer.lower() in ["y", "yes", "n", "no", ""]:
             break
 
-    if answer in ["y", "yes"]:
-        return True
-    else:
-        return False
+    return answer.lower() in ("y", "yes")
 
 
-def update(args):
+def update(args: argparse.Namespace) -> None:
     if not check_files(args):
         print("See --help for usage information")
         sys.exit(1)
@@ -123,7 +120,7 @@ def update(args):
         do_it = ask_update()
 
     if do_it:
-        basename = os.path.basename(args.filename)
+        basename = Path(args.filename).name
         remote_filename = f"/home/alice/update/{basename}"
         upload(target, args.filename, remote_filename)
         execute(target, f"sudo /usr/sbin/mtrupd {remote_filename}")

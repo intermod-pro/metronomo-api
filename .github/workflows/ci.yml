@@ -27,7 +27,7 @@ jobs:
       max-parallel: 1
       matrix:
         ver:
-          - py-ver: "3.10"
+          - py-ver: "3.11"
             dep-res: lowest-direct
           - py-ver: "3.x"
             dep-res: highest
@@ -46,12 +46,12 @@ jobs:
     - name: Ruff check
       run: uv run --resolution ${{ matrix.ver.dep-res }} ruff check --output-format=github
 
-  basedpyright:
+  ty:
     strategy:
       max-parallel: 1
       matrix:
         ver:
-          - py-ver: "3.10"
+          - py-ver: "3.11"
             dep-res: lowest-direct
           - py-ver: "3.x"
             dep-res: highest
@@ -67,5 +67,5 @@ jobs:
         py-ver: ${{ matrix.ver.py-ver }}
         dep-res: ${{ matrix.ver.dep-res }}
 
-    - name: Basedpyright
-      run: uv run --resolution ${{ matrix.ver.dep-res }} basedpyright
+    - name: ty check
+      run: uv run --resolution ${{ matrix.ver.dep-res }} ty check --output-format github

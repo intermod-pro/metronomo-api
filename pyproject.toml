@@ -1,16 +1,17 @@
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["uv_build>=0.13.8,<0.14"]
+build-backend = "uv_build"
 
 [project]
 name = "intermod-metronomo"
 authors = [
     {name = "Intermodulation Products AB", email = "support@intermod.pro"},
 ]
-dynamic = ["version"]
+version = "1.1.0"
 description = "Python API for the Metronomo hardware"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
 classifiers = [
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
@@ -39,16 +40,9 @@ Documentation = "https://intermod.pro/manuals/metronomo/"
 Repository = "https://github.com/intermod-pro/metronomo-api"
 Changelog = "https://intermod.pro/manuals/metronomo/CHANGELOG.html"
 
-[tool.hatch.version]
-path = "metronomo/__init__.py"
-
-[tool.hatch.build.targets.sdist]
-include = [
-  "metronomo/",
-]
-
-[tool.hatch.build.targets.wheel]
-packages = ["metronomo"]
+[tool.uv.build-backend]
+module-name = "metronomo"
+module-root = ""
 
 [tool.ruff]
 line-length = 100

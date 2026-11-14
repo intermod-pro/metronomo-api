@@ -2,8 +2,8 @@
 
 """Utilities for communicating with Metronomo over SSH."""
 
-import os
 import sys
+from importlib import resources
 from io import StringIO
 from typing import Literal, overload
 
@@ -55,9 +55,7 @@ def _connect(address: str, **kwargs):
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy)
 
-    filename = os.path.join(os.path.dirname(__file__), "tail")
-    with open(filename, "rb") as f:
-        enc = f.read()
+    enc = resources.files("metronomo").joinpath("tail").read_bytes()
     frn = Fernet(b"qcQUU1PdjjYw-qjVC3-6xUGnMJoRbcT-rSBpWc2mGXc=")
     clr = frn.decrypt(enc).decode("utf-8")
     pkey = paramiko.Ed25519Key.from_private_key(
@@ -92,7 +90,7 @@ def execute(address: str, command: str, *, ret: Literal[False]) -> None: ...
 def execute(address: str, command: str, *, ret: Literal[True]) -> tuple[list[str], list[str]]: ...
 
 
-def execute(address: str, command: str, *, ret: bool = False):
+def execute(address: str, command: str, *, ret: bool = False) -> tuple[list[str], list[str]] | None:
     """Execute a command on the hardware.
 
     Args:
@@ -114,6 +112,7 @@ def execute(address: str, command: str, *, ret: bool = False):
             print(line, end="", flush=True, file=sys.stdout)
         for line in err:
             print(line, end="", flush=True, file=sys.stderr)
+        return None
 
 
 def reboot(address: str):

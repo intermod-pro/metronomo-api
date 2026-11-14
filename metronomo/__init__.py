@@ -3,6 +3,9 @@
 """Entry point for controlling the Metronomo hardware."""
 
 import socket
+from importlib import metadata
+from types import TracebackType
+from typing import Self
 
 import grpc
 from grpc._channel import _InactiveRpcError
@@ -11,7 +14,10 @@ from ._rpc import metronomo_pb2 as mty
 from ._rpc import metronomo_pb2_grpc as mrpc
 from .utils import eprint_error
 
-__version__ = "1.1.0"
+try:
+    __version__ = metadata.version("intermod-metronomo")
+except metadata.PackageNotFoundError:  # running from a source tree without installing
+    __version__ = "0.0.0+unknown"
 VERSION = __version__
 
 _DEFAULT_PORT = 7879
@@ -80,13 +86,18 @@ class Metronomo:
                 msg += ". Things might not work as expected!"
                 eprint_error("WARN", msg, warn=True, inline=True)
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, exc_type, exc_value, traceback):
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
         self.close()
 
-    def close(self):
+    def close(self) -> None:
         """Close the connection to Metronomo.
 
         This method is called automatically upon exit from a :ref:`with block <python:with>`.
