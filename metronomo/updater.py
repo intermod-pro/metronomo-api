@@ -81,8 +81,6 @@ def update(args: argparse.Namespace) -> None:
 
     target = f"{args.address:s}:{args.port:d}"
 
-    print(f"{args.fw_ver = }")
-
     installed_version = remote_version(target)
     print(f"Firmware version installed on Metronomo: {installed_version}")
 
