@@ -41,8 +41,8 @@ class Metronomo:
 
         Args:
             address: IP address or hostname of the hardware
-            port: port number of the server running on the hardware. If :obj:`None`, use factory
-                default ``7879``
+            port: port number of the server running on the hardware, default to factory setting
+                ``7879``
             err_on_ver_mismatch: if ``True`` (default), raise an exception if the firmware version
                 on the hardware does not match the version expected by this API. Set to ``False`` to
                 instead just print a warning message.
