@@ -8,7 +8,6 @@ from types import TracebackType
 from typing import Self
 
 import grpc
-from grpc._channel import _InactiveRpcError
 
 from ._rpc import metronomo_pb2 as mty
 from ._rpc import metronomo_pb2_grpc as mrpc
@@ -107,8 +106,9 @@ class Metronomo:
     def _try(self, rpc, arg):
         try:
             return rpc(arg)
-        except _InactiveRpcError as err:
-            if err.code() is grpc.StatusCode.INTERNAL:
+        except grpc.RpcError as err:
+            # errors raised by unary calls also implement grpc.Call
+            if isinstance(err, grpc.Call) and err.code() is grpc.StatusCode.INTERNAL:
                 err_str = (
                     f"\x1b[1;31m{' SERVER ERROR ':-^80}\x1b[0m"
                     f"\n{err.details()}\n"
