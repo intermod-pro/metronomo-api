@@ -2,6 +2,7 @@
 
 """Entry point for controlling the Metronomo hardware."""
 
+import re
 import socket
 from importlib import metadata
 from types import TracebackType
@@ -21,7 +22,15 @@ VERSION = __version__
 
 _DEFAULT_PORT = 7879
 _FW_NAME = "metronomo"
-_FW_VER = "0.2.1"
+_FW_VER = "0.2.2"
+
+
+def _parse_version(version: str) -> tuple[int, int, int] | None:
+    match = re.match(r"(\d+)\.(\d+)\.(\d+)", version)
+    if match is None:
+        return None
+    major, minor, patch = match.groups()
+    return (int(major), int(minor), int(patch))
 
 
 class Metronomo:
@@ -75,6 +84,7 @@ class Metronomo:
         self._stub = mrpc.MetronomoStub(self._channel)
 
         idn = self._idn()
+        self._fw_ver = idn.version
         if idn.name != _FW_NAME:
             raise RuntimeError(f"expected to connect to {_FW_NAME}, got {idn.name} instead")
         if idn.version != _FW_VER:
@@ -127,6 +137,20 @@ class Metronomo:
         reply = self._idn()
         return reply.version
 
+    def _require_fw(self, min_ver: str, feature: str) -> None:
+        """Raise if the connected firmware is older than ``min_ver``.
+
+        Only relevant when the connection was opened with ``err_on_ver_mismatch=False``.
+        """
+        have = _parse_version(self._fw_ver)
+        need = _parse_version(min_ver)
+        assert need is not None
+        if have is None or have < need:
+            raise RuntimeError(
+                f"{feature} requires firmware version {min_ver} or later, "
+                f"but Metronomo is running version {self._fw_ver}"
+            )
+
     def _echo(self, value: int) -> int:
         resp: mty.EchoRet = self._try(self._stub.Echo, mty.EchoArg(value=value))
         return resp.value
@@ -161,7 +185,11 @@ class Metronomo:
         _resp: mty.ClkProgramRet = self._try(self._stub.ClkProgram, mty.ClkProgramArg())
 
     def reset(self):
-        """Reset the clocks to the default configuration."""
+        """Reset the clocks to the default configuration.
+
+        The output clock frequency is reset to the default saved with :meth:`set_out_clk_freq` and
+        ``persist=True``, or to the factory default if none was saved.
+        """
         self._clk_program()
 
     def _clk_ref(self, external: bool, frequency: float) -> float:
@@ -225,14 +253,38 @@ class Metronomo:
     def _set_sysref_pulser(self):
         self._set_sysref_mode(mty.SYSREF_MODE_PULSER)
 
-    def set_out_clk_freq(self, out_freq: float) -> float:
+    def get_out_clk_freq(self) -> float:
+        """Get current frequency of all output clocks.
+
+        Returns:
+            the current output clock frequency, in hertz
+
+        Raises:
+            RuntimeError: if Metronomo is running firmware older than 0.2.2
+
+        Notes:
+            Requires firmware version 0.2.2 or later.
+        """
+        # older firmware would interpret the empty request as setting 0 Hz
+        self._require_fw("0.2.2", "get_out_clk_freq()")
+        resp: mty.ClkOutFreqRet = self._try(self._stub.ClkOutFreq, mty.ClkOutFreqArg())
+        return resp.frequency
+
+    def set_out_clk_freq(self, out_freq: float, *, persist: bool = False) -> float:
         """Set frequency of all output clocks.
 
         Args:
             out_freq: output clock frequency in hertz
+            persist: if ``True``, also save the configured frequency (i.e. the return value, after
+                rounding) as the new default output frequency. The default is applied at startup
+                and by :meth:`reset`. Requires firmware version 0.2.2 or later.
 
         Returns:
             the output clock frequency that was configured, in hertz
+
+        Raises:
+            ValueError: if ``out_freq`` is not a positive number
+            RuntimeError: if ``persist=True`` and Metronomo is running firmware older than 0.2.2
 
         Notes:
             Not all output clock frequencies are supported. If the user requests an unsupported
@@ -250,9 +302,16 @@ class Metronomo:
             >>> mtr.set_out_clk_freq(700e6)
             750000000.0
         """
+        # 0.0 is what the server receives from get_out_clk_freq(), so it must never mean "set";
+        # written as `not > 0` so that NaN is rejected too
+        if not out_freq > 0:
+            raise ValueError(f"output clock frequency must be positive, got {out_freq}")
+        if persist:
+            # older firmware silently ignores the persist field
+            self._require_fw("0.2.2", "set_out_clk_freq(persist=True)")
         resp: mty.ClkOutFreqRet = self._try(
             self._stub.ClkOutFreq,
-            mty.ClkOutFreqArg(frequency=out_freq),
+            mty.ClkOutFreqArg(frequency=out_freq, persist=persist),
         )
         return resp.frequency
 

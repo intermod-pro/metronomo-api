@@ -87,10 +87,12 @@ class ClkRefRet(_message.Message):
     def __init__(self, frequency: _Optional[float] = ...) -> None: ...
 
 class ClkOutFreqArg(_message.Message):
-    __slots__ = ("frequency",)
+    __slots__ = ("frequency", "persist")
     FREQUENCY_FIELD_NUMBER: _ClassVar[int]
+    PERSIST_FIELD_NUMBER: _ClassVar[int]
     frequency: float
-    def __init__(self, frequency: _Optional[float] = ...) -> None: ...
+    persist: bool
+    def __init__(self, frequency: _Optional[float] = ..., persist: bool = ...) -> None: ...
 
 class ClkOutFreqRet(_message.Message):
     __slots__ = ("frequency",)

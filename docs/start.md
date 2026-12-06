@@ -26,7 +26,7 @@ download a Python [wheel package](https://packaging.python.org/en/latest/glossar
 kilobytes big, contains pure Python, and can be installed by `pip`:
 
 ```console
-python -m pip install intermod_metronomo-1.1.0-py3-none-any.whl
+python -m pip install intermod_metronomo-1.2.0-py3-none-any.whl
 ```
 
 :::{tip}

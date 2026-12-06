@@ -7,7 +7,7 @@ name = "intermod-metronomo"
 authors = [
     {name = "Intermodulation Products AB", email = "support@intermod.pro"},
 ]
-version = "1.1.0"
+version = "1.2.0"
 description = "Python API for the Metronomo hardware"
 readme = "README.md"
 license = "MIT"
@@ -30,8 +30,8 @@ dependencies = [
 [dependency-groups]
 dev = [
     "grpcio-tools >= 1.66.0",
-    "ruff>=0.17.5",
-    "ty>=0.0.102",
+    "ruff>=0.17.6",
+    "ty>=1.2.0",
 ]
 
 [project.urls]
